@@ -269,7 +269,14 @@ function getUniqueLessons() {
       out.push(c.lesson);
     }
   }
-  return out;
+  return out.sort((a, b) => {
+    const ma = a.match(/^Lesson\s+(\d+)/i);
+    const mb = b.match(/^Lesson\s+(\d+)/i);
+    if (ma && mb) return Number(ma[1]) - Number(mb[1]);
+    if (ma) return -1;
+    if (mb) return 1;
+    return a.localeCompare(b);
+  });
 }
 
 function populatePracticeLessonSelect() {
