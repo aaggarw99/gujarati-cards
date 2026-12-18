@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Kem Cho — Daily Gujarati Flashcards</title>
+  <meta name="description" content="Daily spoken Gujarati flashcards, spaced repetition, and Duolingo-style phrase building." />
+  <meta name="theme-color" content="#FAF7F2" />
+
+  <!-- iOS PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kem Cho" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">☀</span>
+        <div>
+          <h1 class="brand-title">Kem Cho</h1>
+          <p class="brand-subtitle" id="header-subtitle">Daily Gujarati</p>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill streak-pill" title="Daily streak">
+          <span class="stat-icon" aria-hidden="true">🔥</span>
+          <span id="streak-count">0</span>
+        </div>
+        <div class="stat-pill xp-pill" title="Today's XP">
+          <span class="stat-icon" aria-hidden="true">✦</span>
+          <span id="xp-count">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- TAB 1: TODAY (FLASHCARDS) -->
+      <section id="view-today" class="view active" aria-label="Daily Flashcards">
+        <div class="session-toolbar">
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="deck-context-label">Today's Queue</span>
+              <span id="deck-progress-text">0 / 0</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="deck-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="toolbar-controls">
+            <button type="button" class="chip-btn" id="direction-toggle-btn" title="Switch card side">
+              <span id="direction-label">Gujarati → English</span>
+            </button>
+            <button type="button" class="chip-btn hidden" id="exit-lesson-btn">
+              ← Daily Queue
+            </button>
+          </div>
+        </div>
+
+        <!-- Flashcard Stage -->
+        <div id="flashcard-stage" class="flashcard-stage">
+          <div class="card-scene" id="card-scene" role="button" tabindex="0" aria-label="Flip flashcard">
+            <div class="flashcard" id="flashcard">
+              <!-- Front -->
+              <div class="card-face card-front">
+                <div class="card-top-row">
+                  <span class="lesson-tag" id="card-front-lesson">Lesson 1</span>
+                  <button type="button" class="star-btn" id="card-star-btn" aria-label="Favorite phrase" title="Favorite">☆</button>
+                </div>
+                <div class="card-body">
+                  <span class="side-label" id="card-front-lang">GUJARATI</span>
+                  <p class="card-phrase" id="card-front-text">Kem cho?</p>
+                  <p class="card-pronunciation" id="card-front-pron">KEM chho?</p>
+                </div>
+                <div class="card-hint">Tap card to reveal</div>
+              </div>
+
+              <!-- Back -->
+              <div class="card-face card-back">
+                <div class="card-top-row">
+                  <span class="lesson-tag" id="card-back-lesson">Lesson 1</span>
+                  <button type="button" class="star-btn" id="card-star-btn-back" aria-label="Favorite phrase" title="Favorite">☆</button>
+                </div>
+                <div class="card-body">
+                  <span class="side-label" id="card-back-lang">ENGLISH</span>
+                  <p class="card-phrase" id="card-back-text">How are you?</p>
+                  <p class="card-pronunciation" id="card-back-pron"></p>
+                  <div class="card-divider"></div>
+                  <p class="card-recall" id="card-recall-text">Kem cho?</p>
+                  <p class="card-recall-pron" id="card-recall-pron">KEM chho?</p>
+                </div>
+                <div class="card-hint">How well did you know this?</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Controls -->
+          <div class="rating-area" id="rating-area">
+            <button type="button" class="primary-btn reveal-btn" id="reveal-btn">Show Answer</button>
+            <div class="rating-grid hidden" id="rating-grid">
+              <button type="button" class="rate-btn rate-again" data-rating="1">
+                <span class="rate-title">Again</span>
+                <span class="rate-sub" id="int-1">Now</span>
+              </button>
+              <button type="button" class="rate-btn rate-hard" data-rating="2">
+                <span class="rate-title">Hard</span>
+                <span class="rate-sub" id="int-2">12h</span>
+              </button>
+              <button type="button" class="rate-btn rate-good" data-rating="3">
+                <span class="rate-title">Good</span>
+                <span class="rate-sub" id="int-3">1d</span>
+              </button>
+              <button type="button" class="rate-btn rate-easy" data-rating="4">
+                <span class="rate-title">Easy</span>
+                <span class="rate-sub" id="int-4">4d</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Complete State -->
+        <div id="session-complete" class="complete-card hidden">
+          <div class="complete-badge">Saras!</div>
+          <h2 class="complete-title">Session Complete</h2>
+          <p class="complete-desc" id="complete-summary">You reviewed all your due cards for today.</p>
+          <div class="complete-stats">
+            <div class="mini-stat">
+              <span class="mini-val" id="complete-reviewed">0</span>
+              <span class="mini-lbl">Reviewed</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-val" id="complete-mastered">0</span>
+              <span class="mini-lbl">Mastered</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-val" id="complete-streak">1</span>
+              <span class="mini-lbl">Day Streak</span>
+            </div>
+          </div>
+          <div class="complete-actions">
+            <button type="button" class="primary-btn" id="study-more-btn">Study 8 More Cards</button>
+            <button type="button" class="secondary-btn" id="jump-practice-btn">Try Phrase Builder →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRACTICE (DUOLINGO-STYLE MODES) -->
+      <section id="view-practice" class="view" aria-label="Interactive Practice">
+        <!-- Mode Selector -->
+        <div id="practice-menu" class="practice-menu">
+          <div class="section-head">
+            <h2>Practice Arena</h2>
+            <p>Build sentences, test recall, and match phrases.</p>
+          </div>
+
+          <div class="mode-list">
+            <button type="button" class="mode-card" data-mode="builder">
+              <div class="mode-icon mode-icon-warm">🧩</div>
+              <div class="mode-info">
+                <h3>Build the Phrase</h3>
+                <p>Tap phonetic Gujarati words in order to translate full sentences.</p>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="quiz">
+              <div class="mode-icon mode-icon-teal">⚡</div>
+              <div class="mode-info">
+                <h3>Quick Quiz</h3>
+                <p>Fast 4-choice translation drills to lock in recall.</p>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="match">
+              <div class="mode-icon mode-icon-gold">🔗</div>
+              <div class="mode-info">
+                <h3>Match Pairs</h3>
+                <p>Clear the board by pairing Gujarati phrases with English.</p>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+          </div>
+
+          <div class="practice-filter-row">
+            <label for="practice-lesson-select">Focus lesson:</label>
+            <select id="practice-lesson-select" class="select-input">
+              <option value="all">All Lessons</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Practice Runner -->
+        <div id="practice-runner" class="practice-runner hidden">
+          <div class="runner-header">
+            <button type="button" class="icon-close-btn" id="exit-practice-btn" aria-label="Exit practice">✕</button>
+            <div class="progress-track runner-track">
+              <div class="progress-fill" id="practice-progress-fill" style="width: 0%"></div>
+            </div>
+            <span class="runner-score" id="practice-score-label">0/8</span>
+          </div>
+
+          <!-- Dynamic Game Container -->
+          <div id="practice-body" class="practice-body"></div>
+
+          <!-- Feedback Banner -->
+          <div id="practice-feedback" class="feedback-banner hidden">
+            <div class="feedback-text-wrap">
+              <strong id="feedback-title">Saras!</strong>
+              <p id="feedback-detail"></p>
+            </div>
+            <button type="button" class="primary-btn feedback-next-btn" id="practice-next-btn">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LESSONS & DECK BROWSER -->
+      <section id="view-lessons" class="view" aria-label="Lessons and Word List">
+        <div class="section-head">
+          <h2>Lessons & Phrases</h2>
+          <p id="total-cards-summary">Loading phrases...</p>
+        </div>
+
+        <div class="search-bar-wrap">
+          <input type="search" id="lesson-search-input" class="text-input" placeholder="Search Gujarati or English..." autocomplete="off" />
+        </div>
+
+        <div class="lesson-pills" id="lesson-filter-pills"></div>
+
+        <div id="lesson-study-banner" class="lesson-study-banner hidden">
+          <div>
+            <strong id="selected-lesson-title">Lesson 1</strong>
+            <span id="selected-lesson-count">8 phrases</span>
+          </div>
+          <button type="button" class="primary-btn small-btn" id="study-selected-lesson-btn">Study Deck</button>
+        </div>
+
+        <div id="phrase-list" class="phrase-list"></div>
+      </section>
+
+      <!-- TAB 4: IMPORT & SETTINGS -->
+      <section id="view-import" class="view" aria-label="Import Notepad and Settings">
+        <div class="section-head">
+          <h2>Notepad Sync & Settings</h2>
+          <p>Paste updated notes anytime—existing progress stays safe.</p>
+        </div>
+
+        <!-- Notepad Importer -->
+        <div class="panel">
+          <h3 class="panel-title">Paste Notepad List</h3>
+          <p class="panel-desc">Supports <code>LESSON X: TITLE</code> headers and <code>* Gujarati (pronunciation) — English</code> lines. Duplicates are skipped automatically.</p>
+          <textarea id="notepad-input" class="textarea-input" rows="6" placeholder="* Kem cho? (KEM chho?) — How are you?&#10;* Majama! (ma-JAA-maa) — I'm good!"></textarea>
+          <div id="import-preview" class="import-preview hidden"></div>
+          <div class="panel-actions">
+            <button type="button" class="primary-btn" id="import-notepad-btn">Import New Phrases</button>
+          </div>
+        </div>
+
+        <!-- Quick Add Single Card -->
+        <div class="panel">
+          <h3 class="panel-title">Add a Single Phrase</h3>
+          <form id="single-add-form" class="form-stack">
+            <input type="text" id="add-gujarati" class="text-input" placeholder="Phonetic Gujarati (e.g. Kem cho?)" required />
+            <input type="text" id="add-pron" class="text-input" placeholder="Pronunciation guide (optional, e.g. KEM chho?)" />
+            <input type="text" id="add-english" class="text-input" placeholder="English meaning (e.g. How are you?)" required />
+            <input type="text" id="add-lesson" class="text-input" placeholder="Lesson name (e.g. Lesson 7: Family)" />
+            <button type="submit" class="secondary-btn">Add to Deck</button>
+          </form>
+        </div>
+
+        <!-- Study Preferences -->
+        <div class="panel">
+          <h3 class="panel-title">Daily Goal & Backup</h3>
+          <div class="setting-row">
+            <label for="daily-goal-select">New cards per day</label>
+            <select id="daily-goal-select" class="select-input compact-select">
+              <option value="5">5 cards</option>
+              <option value="8" selected>8 cards</option>
+              <option value="12">12 cards</option>
+              <option value="20">20 cards</option>
+            </select>
+          </div>
+          <div class="panel-actions row-actions">
+            <button type="button" class="secondary-btn" id="export-backup-btn">Export Backup</button>
+            <button type="button" class="ghost-danger-btn" id="reset-progress-btn">Reset Progress</button>
+          </div>
+        </div>
+
+        <!-- iPhone Install Hint -->
+        <div class="panel install-hint">
+          <h3 class="panel-title">Install on iPhone</h3>
+          <p class="panel-desc">Open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon, and choose <strong>Add to Home Screen</strong>. It will open full-screen and work offline.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-btn active" data-tab="today">
+        <span class="nav-icon" aria-hidden="true">🃏</span>
+        <span class="nav-label">Today</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="practice">
+        <span class="nav-icon" aria-hidden="true">🧩</span>
+        <span class="nav-label">Practice</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="lessons">
+        <span class="nav-icon" aria-hidden="true">📚</span>
+        <span class="nav-label">Lessons</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="import">
+        <span class="nav-icon" aria-hidden="true">📝</span>
+        <span class="nav-label">Import</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="srs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
