@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kem-cho-v3';
+const CACHE_NAME = 'kem-cho-v4';
 const ASSETS = [
   './',
   './index.html',
