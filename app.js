@@ -980,6 +980,9 @@ function init() {
     showToast('Progress reset');
   });
 
+  // Wire up Google Sign-In & Cloud Sync (loaded as ES module in cloud.js)
+  setupCloudSync();
+
   // Register offline Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -990,6 +993,126 @@ function init() {
   // Boot first session
   populatePracticeLessonSelect();
   startFlashcardSession(null);
+}
+
+let cloudSyncedUid = null;
+
+function renderAuthUI({ user, status }) {
+  const headerBtn = $('header-auth-btn');
+  const outBox = $('auth-signed-out');
+  const inBox = $('auth-signed-in');
+  const badge = $('sync-status-badge');
+
+  if (user) {
+    outBox.classList.add('hidden');
+    inBox.classList.remove('hidden');
+    $('account-name').textContent = user.displayName || 'Google Account';
+    $('account-email').textContent = user.email || '';
+
+    const avatar = $('account-avatar');
+    if (user.photoURL) {
+      avatar.src = user.photoURL;
+      avatar.alt = user.displayName || 'Profile photo';
+      headerBtn.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="Account" />`;
+      headerBtn.classList.add('is-signed-in');
+    } else {
+      const initial = (user.displayName || user.email || 'U')[0].toUpperCase();
+      avatar.removeAttribute('src');
+      headerBtn.textContent = initial;
+      headerBtn.classList.remove('is-signed-in');
+    }
+
+    badge.classList.remove('is-syncing', 'is-error');
+    if (status === 'syncing') {
+      badge.textContent = 'Syncing...';
+      badge.classList.add('is-syncing');
+    } else if (status === 'error') {
+      badge.textContent = 'Offline';
+      badge.classList.add('is-error');
+    } else {
+      badge.textContent = 'Synced';
+    }
+  } else {
+    outBox.classList.remove('hidden');
+    inBox.classList.add('hidden');
+    headerBtn.textContent = 'Sign in';
+    headerBtn.classList.remove('is-signed-in');
+  }
+}
+
+async function handleGoogleSignInClick() {
+  if (!window.KemChoCloud) {
+    showToast('Cloud sync is still loading — try again in a second');
+    return;
+  }
+  const res = await window.KemChoCloud.signInWithGoogle();
+  if (res.ok) {
+    showToast(`Signed in as ${res.user.displayName || res.user.email}`);
+  } else if (!res.cancelled) {
+    showToast(res.error || 'Could not sign in');
+  }
+}
+
+function setupCloudSync() {
+  $('header-auth-btn').addEventListener('click', () => {
+    if (window.KemChoCloud && window.KemChoCloud.getUser()) {
+      switchTab('import');
+    } else {
+      handleGoogleSignInClick();
+    }
+  });
+
+  $('google-signin-btn').addEventListener('click', handleGoogleSignInClick);
+
+  $('sync-now-btn').addEventListener('click', async () => {
+    if (!window.KemChoCloud || !window.KemChoCloud.getUser()) return;
+    const merged = await window.KemChoCloud.pullAndMerge(state);
+    if (merged) {
+      state = merged;
+      saveState(state, true);
+      updateHeaderStats();
+      populatePracticeLessonSelect();
+      if (!activeLessonFilter) startFlashcardSession(null);
+      showToast('Synced with cloud ✓');
+    }
+  });
+
+  $('google-signout-btn').addEventListener('click', async () => {
+    if (!window.KemChoCloud) return;
+    cloudSyncedUid = null;
+    await window.KemChoCloud.signOutUser();
+    showToast('Signed out (local progress kept)');
+  });
+
+  // Wait briefly if ES module cloud.js is still finishing evaluation
+  const attachCloud = () => {
+    if (!window.KemChoCloud) return false;
+    window.KemChoCloud.onStatusChange(async (info) => {
+      renderAuthUI(info);
+      if (info.user && cloudSyncedUid !== info.user.uid) {
+        cloudSyncedUid = info.user.uid;
+        const merged = await window.KemChoCloud.pullAndMerge(state);
+        if (merged) {
+          state = merged;
+          saveState(state, true);
+          updateHeaderStats();
+          populatePracticeLessonSelect();
+          if (!activeLessonFilter) startFlashcardSession(null);
+        }
+      }
+      if (!info.user) {
+        cloudSyncedUid = null;
+      }
+    });
+    return true;
+  };
+
+  if (!attachCloud()) {
+    const interval = setInterval(() => {
+      if (attachCloud()) clearInterval(interval);
+    }, 150);
+    setTimeout(() => clearInterval(interval), 8000);
+  }
 }
 
 init();

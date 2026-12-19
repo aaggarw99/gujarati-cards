@@ -71,11 +71,14 @@ function loadState() {
   };
 }
 
-function saveState(state) {
+function saveState(state, skipCloud = false) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (err) {
     console.warn('Could not persist state', err);
+  }
+  if (!skipCloud && window.KemChoCloud && window.KemChoCloud.getUser()) {
+    window.KemChoCloud.schedulePush(state);
   }
 }
 

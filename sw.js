@@ -1,10 +1,11 @@
-const CACHE_NAME = 'kem-cho-v2';
+const CACHE_NAME = 'kem-cho-v3';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './data.js',
   './srs.js',
+  './cloud.js',
   './app.js',
   './manifest.webmanifest',
   './icons/icon-180.png',
