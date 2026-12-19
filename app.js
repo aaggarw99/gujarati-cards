@@ -204,6 +204,23 @@ function renderCurrentCard() {
     $('card-recall-pron').textContent = '';
   }
 
+  // Word-by-word breakdown on card back for multi-word phrases
+  const breakdown = getWordBreakdown(card.gujarati);
+  const breakdownEl = $('card-word-breakdown');
+  if (breakdownEl) {
+    const knownCount = breakdown.filter((b) => b.meaning).length;
+    if (breakdown.length >= 2 && knownCount >= 2) {
+      breakdownEl.innerHTML = breakdown.map((b) => `
+        <span class="word-chip">
+          <span class="word-chip-guj">${escapeHtml(b.word)}</span>
+          ${b.meaning ? `<span class="word-chip-eng">${escapeHtml(b.meaning)}</span>` : ''}
+        </span>
+      `).join('');
+    } else {
+      breakdownEl.innerHTML = '';
+    }
+  }
+
   // Update interval labels
   const intervals = previewIntervals(state.progress[card.id]);
   $('int-1').textContent = intervals[1];
@@ -305,7 +322,7 @@ function startPractice(mode) {
   practiceIdx = 0;
   practiceCorrect = 0;
 
-  if (mode === 'builder') {
+  if (mode === 'blocks' || mode === 'builder') {
     // Prefer multi-word sentences without blanks (___)
     let sentences = pool.filter((c) => {
       const words = tokenizeGujarati(c.gujarati);
@@ -357,6 +374,7 @@ function renderPracticeStep() {
     return;
   }
 
+  if (practiceMode === 'blocks') renderBlocksStep(practiceItems[practiceIdx]);
   if (practiceMode === 'builder') renderBuilderStep(practiceItems[practiceIdx]);
   if (practiceMode === 'quiz') renderQuizStep(practiceItems[practiceIdx]);
   if (practiceMode === 'match') renderMatchStep(practiceItems[practiceIdx]);
@@ -369,13 +387,19 @@ function renderPracticeSummary() {
   recordActivity(state, xpEarned, false, false);
   updateHeaderStats();
 
+  const modeTitle = practiceMode === 'blocks'
+    ? 'Building Blocks'
+    : practiceMode === 'builder'
+      ? 'Phrase Builder'
+      : practiceMode === 'quiz'
+        ? 'Quick Quiz'
+        : 'Match Pairs';
+
   $('practice-body').innerHTML = `
     <div class="complete-card">
       <div class="complete-badge">Majama!</div>
       <h2 class="complete-title">Practice Complete</h2>
-      <p class="complete-desc">You earned <strong>+${xpEarned} XP</strong> in ${
-        practiceMode === 'builder' ? 'Phrase Builder' : practiceMode === 'quiz' ? 'Quick Quiz' : 'Match Pairs'
-      }.</p>
+      <p class="complete-desc">You earned <strong>+${xpEarned} XP</strong> in ${modeTitle}.</p>
       <div class="complete-actions">
         <button type="button" class="primary-btn" id="practice-again-btn">Play Another Round</button>
         <button type="button" class="secondary-btn" id="practice-done-btn">Back to Practice Arena</button>
@@ -384,6 +408,98 @@ function renderPracticeSummary() {
   `;
   $('practice-again-btn').addEventListener('click', () => startPractice(practiceMode));
   $('practice-done-btn').addEventListener('click', exitPractice);
+}
+
+/* --- Mode 0: Building Blocks (Word Isolation / Fill-in-the-Blank) --- */
+function renderBlocksStep(card) {
+  const words = tokenizeGujarati(card.gujarati);
+
+  // Pick a meaningful building-block word to blank out (preferring words in WORD_GLOSSARY)
+  const glossaryIndices = words
+    .map((w, i) => ({ w, i }))
+    .filter((x) => Boolean(WORD_GLOSSARY[x.w.toLowerCase()]));
+  const picked = glossaryIndices.length > 0
+    ? glossaryIndices[Math.floor(Math.random() * glossaryIndices.length)]
+    : { w: words[Math.floor(Math.random() * words.length)], i: Math.floor(Math.random() * words.length) };
+
+  const targetWord = picked.w;
+  const blankIdx = picked.i;
+  const targetMeta = WORD_GLOSSARY[targetWord.toLowerCase()] || null;
+
+  // Build 3 smart distractors from all single words across the deck
+  const allDeckWords = [...new Set(
+    state.cards
+      .flatMap((c) => tokenizeGujarati(c.gujarati))
+      .filter((w) => w && w !== '___' && w.toLowerCase() !== targetWord.toLowerCase())
+  )];
+  const distractors = shuffle(allDeckWords).slice(0, 3);
+  const options = shuffle([targetWord, ...distractors]);
+
+  const sentenceHtml = words.map((w, i) =>
+    i === blankIdx
+      ? '<span class="blank-slot" id="block-blank-slot">_____</span>'
+      : `<span>${escapeHtml(w)}</span>`
+  ).join('');
+
+  $('practice-body').innerHTML = `
+    <div class="practice-card">
+      <div class="prompt-kicker">Fill the missing building block</div>
+      <h3 class="prompt-main">${escapeHtml(card.english)}</h3>
+      <div class="blank-sentence">${sentenceHtml}</div>
+      ${targetMeta ? `<button type="button" class="chip-btn" id="block-hint-btn" style="margin-bottom: 14px;">💡 Peek word meaning</button><div id="block-hint-text" class="block-hint-pill hidden">Missing block = "${escapeHtml(targetMeta.meaning)}"</div>` : ''}
+      <div class="choice-list" id="block-choices">
+        ${options.map((word) => {
+          const meta = WORD_GLOSSARY[word.toLowerCase()];
+          return `
+            <button type="button" class="choice-btn" data-word="${escapeHtml(word)}">
+              ${escapeHtml(word)}
+              ${meta && meta.pron ? `<span class="choice-sub">${escapeHtml(meta.pron)}</span>` : ''}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  const hintBtn = $('block-hint-btn');
+  if (hintBtn) {
+    hintBtn.addEventListener('click', () => {
+      hintBtn.classList.add('hidden');
+      $('block-hint-text').classList.remove('hidden');
+    });
+  }
+
+  const btns = $('block-choices').querySelectorAll('.choice-btn');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btns.forEach((b) => (b.disabled = true));
+      const chosen = btn.dataset.word;
+      const isRight = chosen.toLowerCase() === targetWord.toLowerCase();
+      const slot = $('block-blank-slot');
+      slot.textContent = targetWord;
+      slot.classList.add(isRight ? 'filled-correct' : 'filled-wrong');
+
+      if (isRight) {
+        btn.classList.add('correct');
+      } else {
+        btn.classList.add('wrong');
+        btns.forEach((b) => {
+          if (b.dataset.word.toLowerCase() === targetWord.toLowerCase()) b.classList.add('correct');
+        });
+      }
+
+      const breakdownStr = getWordBreakdown(card.gujarati)
+        .filter((b) => b.meaning)
+        .map((b) => `${b.word} (${b.meaning})`)
+        .join('  •  ');
+
+      showPracticeFeedback(
+        isRight,
+        isRight ? `Saras! "${targetWord}" fits right in.` : `The missing block is "${targetWord}":`,
+        breakdownStr || `${card.gujarati}${card.pronunciation ? ' — ' + card.pronunciation : ''}`
+      );
+    });
+  });
 }
 
 /* --- Mode A: Duolingo-style Phrase Builder --- */
@@ -786,7 +902,7 @@ function init() {
 
   $('jump-practice-btn').addEventListener('click', () => {
     switchTab('practice');
-    startPractice('builder');
+    startPractice('blocks');
   });
 
   // Practice Arena

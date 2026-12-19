@@ -82,6 +82,90 @@ const INITIAL_CARDS = [
   { id: 'l6-17', gujarati: 'Hu tane pyaar karu chu', pronunciation: 'HOO TA-neh PYAAR KA-roo chhoo', english: 'I love you.', lesson: 'Lesson 6: Building Sentences', starred: true }
 ];
 
+/**
+ * Word-level glossary for isolating building blocks inside phrases.
+ */
+const WORD_GLOSSARY = {
+  hu: { meaning: 'I', pron: 'HOO' },
+  oo: { meaning: 'I (casual)', pron: 'OO' },
+  tame: { meaning: 'you (polite)', pron: 'TA-meh' },
+  tu: { meaning: 'you (informal)', pron: 'TOO' },
+  tane: { meaning: 'to you / you', pron: 'TA-neh' },
+  tari: { meaning: 'your', pron: 'TAA-ree' },
+  mane: { meaning: 'to me / I', pron: 'MA-neh' },
+  maru: { meaning: 'my', pron: 'MA-roo' },
+  tamaru: { meaning: 'your (polite)', pron: 'TA-ma-roo' },
+  naam: { meaning: 'name', pron: 'naam' },
+  che: { meaning: 'is / are', pron: 'chhe' },
+  chu: { meaning: 'am', pron: 'chhoo' },
+  cho: { meaning: 'are (you)', pron: 'chho' },
+  nathi: { meaning: 'not / no', pron: 'NAA-thee' },
+  nahi: { meaning: 'not / nothing', pron: 'na-HEE' },
+  kai: { meaning: 'anything', pron: 'KAI' },
+  pan: { meaning: 'also / too', pron: 'PAAN' },
+  ane: { meaning: 'and', pron: 'A-neh' },
+  aaje: { meaning: 'today', pron: 'AA-jeh' },
+  kale: { meaning: 'tomorrow / yesterday', pron: 'KAA-leh' },
+  khabar: { meaning: 'knowledge / know', pron: 'KHA-bar' },
+  game: { meaning: 'like (general)', pron: 'GAA-meh' },
+  gamtu: { meaning: 'like (with nathi)', pron: 'GAAM-too' },
+  bhave: { meaning: 'like (food)', pron: 'BHAA-veh' },
+  bhavtu: { meaning: 'like food (with nathi)', pron: 'BHAA-vtoo' },
+  joie: { meaning: 'want / need', pron: 'JO-ee-eh' },
+  bhukh: { meaning: 'hunger', pron: 'BHOOKH' },
+  taras: { meaning: 'thirst', pron: 'TA-ras' },
+  thak: { meaning: 'tiredness', pron: 'THAAK' },
+  lagi: { meaning: 'felt / hit', pron: 'LAA-gee' },
+  lagyu: { meaning: 'felt / hit', pron: 'LAA-gyoo' },
+  bahu: { meaning: 'very / too much', pron: 'BA-hoo' },
+  bau: { meaning: 'so much / very', pron: 'BAU' },
+  tikhu: { meaning: 'spicy', pron: 'TEE-khoo' },
+  pyaar: { meaning: 'love', pron: 'PYAAR' },
+  karu: { meaning: 'do', pron: 'KA-roo' },
+  karo: { meaning: 'doing (you)', pron: 'KA-ro' },
+  karyu: { meaning: 'did / up to', pron: 'kur-you' },
+  yaad: { meaning: 'memory / miss', pron: 'YAAD' },
+  aave: { meaning: 'comes', pron: 'AA-veh' },
+  shu: { meaning: 'what', pron: 'SHOO' },
+  su: { meaning: 'what', pron: 'SOO' },
+  kem: { meaning: 'how / why', pron: 'KEM' },
+  kya: { meaning: 'where', pron: 'KYAA' },
+  kyare: { meaning: 'when', pron: 'KYAA-reh' },
+  kon: { meaning: 'who', pron: 'KON' },
+  kone: { meaning: 'to whom', pron: 'KO-neh' },
+  ketlu: { meaning: 'how much', pron: 'KET-loo' },
+  jamu: { meaning: 'eat / eating', pron: 'JA-moo' },
+  jau: { meaning: 'go / going', pron: 'JAO' },
+  jao: { meaning: 'going (you)', pron: 'jao' },
+  jamya: { meaning: 'ate (polite)', pron: 'JAM-yaa' },
+  jamyu: { meaning: 'ate (casual)', pron: 'JAM-yoo' },
+  khasho: { meaning: 'will eat', pron: 'KHAA-sho' },
+  thayu: { meaning: 'happened', pron: 'THA-yoo' },
+  thodu: { meaning: 'a little', pron: 'THO-doo' },
+  gujarati: { meaning: 'Gujarati', pron: 'gu-ja-RAA-tee' },
+  bolu: { meaning: 'speak', pron: 'BO-loo' },
+  aavdtu: { meaning: 'know how to', pron: 'AAV-dtoo' },
+  busy: { meaning: 'busy', pron: 'BIZ-ee' },
+  free: { meaning: 'free', pron: 'FREE' }
+};
+
+function getWordBreakdown(gujaratiPhrase) {
+  const words = gujaratiPhrase
+    .replace(/[?!.,]/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w && w !== '___');
+  if (words.length < 2) return [];
+  return words.map((w) => {
+    const info = WORD_GLOSSARY[w.toLowerCase()];
+    return {
+      word: w,
+      meaning: info ? info.meaning : null,
+      pron: info ? info.pron : null
+    };
+  });
+}
+
 function toTitleCase(str) {
   return str
     .toLowerCase()

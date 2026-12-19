@@ -101,6 +101,7 @@
                   <div class="card-divider"></div>
                   <p class="card-recall" id="card-recall-text">Kem cho?</p>
                   <p class="card-recall-pron" id="card-recall-pron">KEM chho?</p>
+                  <div class="word-breakdown" id="card-word-breakdown"></div>
                 </div>
                 <div class="card-hint">How well did you know this?</div>
               </div>
@@ -152,7 +153,7 @@
           </div>
           <div class="complete-actions">
             <button type="button" class="primary-btn" id="study-more-btn">Study 8 More Cards</button>
-            <button type="button" class="secondary-btn" id="jump-practice-btn">Try Phrase Builder →</button>
+            <button type="button" class="secondary-btn" id="jump-practice-btn">Try Building Blocks →</button>
           </div>
         </div>
       </section>
@@ -163,12 +164,21 @@
         <div id="practice-menu" class="practice-menu">
           <div class="section-head">
             <h2>Practice Arena</h2>
-            <p>Build sentences, test recall, and match phrases.</p>
+            <p>Isolate words, build sentences, and lock in recall.</p>
           </div>
 
           <div class="mode-list">
+            <button type="button" class="mode-card" data-mode="blocks">
+              <div class="mode-icon mode-icon-warm">🧱</div>
+              <div class="mode-info">
+                <h3>Building Blocks</h3>
+                <p>Fill in the missing word to isolate how each Gujarati block works.</p>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
             <button type="button" class="mode-card" data-mode="builder">
-              <div class="mode-icon mode-icon-warm">🧩</div>
+              <div class="mode-icon mode-icon-teal">🧩</div>
               <div class="mode-info">
                 <h3>Build the Phrase</h3>
                 <p>Tap phonetic Gujarati words in order to translate full sentences.</p>
@@ -177,7 +187,7 @@
             </button>
 
             <button type="button" class="mode-card" data-mode="quiz">
-              <div class="mode-icon mode-icon-teal">⚡</div>
+              <div class="mode-icon mode-icon-gold">⚡</div>
               <div class="mode-info">
                 <h3>Quick Quiz</h3>
                 <p>Fast 4-choice translation drills to lock in recall.</p>
@@ -186,7 +196,7 @@
             </button>
 
             <button type="button" class="mode-card" data-mode="match">
-              <div class="mode-icon mode-icon-gold">🔗</div>
+              <div class="mode-icon mode-icon-warm">🔗</div>
               <div class="mode-info">
                 <h3>Match Pairs</h3>
                 <p>Clear the board by pairing Gujarati phrases with English.</p>
